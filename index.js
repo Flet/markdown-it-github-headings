@@ -41,8 +41,9 @@ function plugin (md, _opts) {
       // converting gemoji strings to unicode emoji characters
       const unemojiWithToken = unemoji.bind(null, Token)
       const rendered = md.renderer.renderInline(children.map(unemojiWithToken), opts, env)
+      const headingText = innertext(rendered)
       const postfix = slugger.slug(
-        innertext(rendered)
+        headingText
           .replace(/[<>]/g, '') // In case the heading contains `<stuff>`
           .toLowerCase() // because `slug` doesn't lowercase
       )
@@ -59,7 +60,7 @@ function plugin (md, _opts) {
       linkOpen.attrSet('id', options.prefix + postfix)
       linkOpen.attrSet('class', options.className)
       linkOpen.attrSet('href', '#' + postfix)
-      linkOpen.attrSet('aria-hidden', 'true')
+      linkOpen.attrSet('aria-label', headingText.trim() || '#' + postfix)
 
       // add new token objects as children of heading
       children.unshift(linkClose)
